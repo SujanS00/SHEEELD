@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHEEELD | Secure Vault</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top left, #1e1b4b, #0f172a);
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .glow-pink {
+            box-shadow: 0 0 20px rgba(236, 72, 153, 0.2);
+        }
+
+        .glow-blue {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
+        }
+
+        .input-field {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            border-color: #ec4899;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            box-shadow: 0 0 15px rgba(236, 72, 153, 0.3);
+        }
+
+        /* Custom Scrollbar for Gallery */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body class="p-4 md:p-8">
+
+    <!-- Top Navigation Bar -->
+    <header class="max-w-6xl mx-auto flex justify-between items-center mb-10">
+        <div class="flex items-center gap-4">
+            <a href="dashboard.html"
+                class="flex items-center justify-center w-10 h-10 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 transition text-slate-400 hover:text-white">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </a>
+            <div>
+                <h1 class="text-2xl font-bold flex items-center gap-2">
+                    <i data-lucide="shield" class="text-pink-500"></i> Encrypted Vault
+                </h1>
+                <p id="userDisplay" class="text-xs text-pink-400 font-medium tracking-wider uppercase mt-1">
+                    Authenticating...</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8">
+
+        <!-- LEFT COLUMN: Send Image -->
+        <div class="md:col-span-5 space-y-6">
+            <div class="glass-card p-8 glow-pink relative">
+                <div class="flex items-center gap-3 mb-6 border-b border-white/10 pb-4">
+                    <div class="p-2 bg-pink-500/20 rounded-lg">
+                        <i data-lucide="send" class="w-5 h-5 text-pink-400"></i>
+                    </div>
+                    <h2 class="text-xl font-bold">Secure Transfer</h2>
+                </div>
+
+                <div class="space-y-5">
+                    <!-- Receiver Input -->
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-2 uppercase tracking-wider font-bold">Target
+                            User</label>
+                        <div class="relative">
+                            <i data-lucide="user-search"
+                                class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"></i>
+                            <input id="receiver" type="text" placeholder="Enter exact username"
+                                class="input-field w-full pl-12 pr-4 py-3 rounded-xl font-medium">
+                        </div>
+                    </div>
+
+                    <!-- File Upload -->
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-2 uppercase tracking-wider font-bold">Encrypted
+                            Payload</label>
+                        <label for="imageInput"
+                            class="w-full flex flex-col items-center justify-center h-32 border-2 border-slate-600 border-dashed rounded-xl cursor-pointer hover:bg-white/5 hover:border-pink-400 transition bg-white/5 relative overflow-hidden group">
+
+                            <!-- Default State -->
+                            <div id="upload-prompt"
+                                class="flex flex-col items-center justify-center transition-opacity duration-300 z-10 relative">
+                                <i data-lucide="image-plus" class="w-8 h-8 text-slate-400 mb-2"></i>
+                                <p class="text-sm text-slate-300"><span class="font-semibold text-pink-400">Click to
+                                        attach</span> media</p>
+                            </div>
+
+                            <!-- Image Preview State (Hidden by default) -->
+                            <img id="image-preview"
+                                class="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-300 z-0">
+                            <div id="preview-overlay"
+                                class="absolute inset-0 bg-black/50 hidden items-center justify-center z-10">
+                                <span
+                                    class="text-white text-sm font-bold bg-black/60 px-3 py-1 rounded-lg backdrop-blur-md">Change
+                                    Image</span>
+                            </div>
+
+                            <input id="imageInput" type="file" class="hidden" accept="image/*"
+                                onchange="previewSelectedImage(event)" />
+                        </label>
+                        <p class="text-[10px] text-slate-500 mt-2 text-center"><i data-lucide="lock"
+                                class="w-3 h-3 inline pb-0.5"></i> End-to-End Encrypted Transfer</p>
+                    </div>
+
+                    <!-- Send Button -->
+                    <button onclick="sendImage()"
+                        class="w-full bg-pink-600 hover:bg-pink-500 text-white font-bold py-3.5 rounded-xl transition shadow-lg shadow-pink-500/30 flex justify-center items-center gap-2 mt-4">
+                        <i data-lucide="zap" class="w-5 h-5"></i> Transmit Securely
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Received/Sent Gallery -->
+        <div class="md:col-span-7">
+            <div class="glass-card p-8 h-full min-h-[500px] flex flex-col glow-blue border-blue-500/20">
+
+                <!-- TABS HEADER -->
+                <div class="flex justify-between items-center mb-6 border-b border-white/10 pb-4">
+                    <div class="flex items-center gap-4">
+                        <button onclick="switchTab('received')" id="tab-received"
+                            class="text-xl font-bold text-blue-400 border-b-2 border-blue-400 pb-1 transition">Received</button>
+                        <button onclick="switchTab('sent')" id="tab-sent"
+                            class="text-xl font-bold text-slate-500 hover:text-slate-300 pb-1 transition">Sent
+                            Logs</button>
+                    </div>
+                    <span id="tab-hint"
+                        class="text-xs bg-blue-500/20 text-blue-400 px-2 py-1 rounded border border-blue-500/30 font-semibold tracking-wider transition-opacity">
+                        HOVER TO DECRYPT
+                    </span>
+                </div>
+
+                <!-- Gallery Container -->
+                <div id="gallery"
+                    class="flex-1 overflow-y-auto pr-2 grid grid-cols-1 sm:grid-cols-2 gap-4 auto-rows-max">
+                    <!-- JS will inject images here. -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Custom Alert Modal (From script.js) -->
+    <div id="custom-alert"
+        class="fixed top-8 right-8 bg-slate-800 border-l-4 border-red-500 text-white p-4 rounded-xl shadow-2xl hidden transform transition-all duration-300 translate-x-10 opacity-0 z-50">
+        <div class="flex items-center gap-3">
+            <i data-lucide="alert-circle" class="text-red-400"></i>
+            <span id="alert-msg" class="font-semibold"></span>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="script.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+
+</html>

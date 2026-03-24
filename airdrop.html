@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AirDrop AI Security</title>
+    <style>
+        :root {
+            --bg: radial-gradient(circle at 20% 20%, #0f172a, #020617);
+            --glass: rgba(255, 255, 255, 0.08);
+            --border: rgba(255, 255, 255, 0.15);
+            --blue: #4f46e5;
+            --red: #ff3b30;
+            --green: #22c55e;
+        }
+
+        /* BODY */
+        body {
+            margin: 0;
+            background: var(--bg);
+            font-family: 'Inter', system-ui, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: white;
+        }
+
+        /* START BUTTON */
+        #start-btn {
+            padding: 16px 36px;
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            border: none;
+            border-radius: 14px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 0 30px rgba(79, 70, 229, 0.6);
+            transition: 0.3s;
+        }
+
+        #start-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 50px rgba(79, 70, 229, 0.9);
+        }
+
+        /* CARD */
+        .airdrop-card {
+            display: none;
+            width: 340px;
+            padding: 26px;
+            border-radius: 28px;
+            background: var(--glass);
+            backdrop-filter: blur(30px);
+            border: 1px solid var(--border);
+            box-shadow: 
+                0 20px 60px rgba(0,0,0,0.6),
+                inset 0 0 20px rgba(255,255,255,0.05);
+            animation: fadeIn 0.6s ease;
+        }
+
+        /* HEADER */
+        .header {
+            font-weight: 700;
+            font-size: 20px;
+        }
+
+        .sub-header {
+            font-size: 13px;
+            color: #aaa;
+            margin-bottom: 18px;
+        }
+
+        /* PROGRESS BAR */
+        #progress-container {
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        #progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #4f46e5, #22d3ee);
+            box-shadow: 0 0 15px #22d3ee;
+        }
+
+        /* IMAGE BOX */
+        .image-box {
+            display: none;
+            height: 220px;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        #received-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: blur(40px) brightness(0.7);
+            transition: 0.6s ease;
+        }
+
+        /* AI SCAN LINE */
+        .image-box::after {
+            content: "";
+            position: absolute;
+            top: -100%;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.3), transparent);
+            animation: scan 2s infinite;
+        }
+
+        /* OVERLAY */
+        .status-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            font-weight: bold;
+            backdrop-filter: blur(6px);
+        }
+
+        /* ACTION BUTTONS */
+        .actions {
+            display: none;
+            gap: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: 14px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .accept {
+            background: linear-gradient(135deg, #22c55e, #4ade80);
+            color: black;
+        }
+
+        .decline {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* ANIMATIONS */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes scan {
+            0% { top: -100%; }
+            100% { top: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <button id="start-btn" onclick="startAirdrop()">Receive AirDrop</button>
+
+    <div class="airdrop-card" id="airdrop-card">
+        <div class="header">AirDrop</div>
+        <div id="status-msg" class="sub-header">Connecting...</div>
+
+        <div id="progress-container">
+            <div id="progress-fill"></div>
+        </div>
+
+        <div class="image-box" id="image-box">
+            <!-- Source is empty initially, JS will inject the right image -->
+            <img src="" id="received-img">
+            <div class="status-overlay" id="status-overlay">
+                <span class="alert-text" id="ai-msg">Analyzing Safety...</span>
+            </div>
+        </div>
+
+        <div class="actions" id="actions">
+            <button class="btn decline" onclick="location.reload()">Decline</button>
+            <button class="btn accept" id="final-btn" onclick="openImage()">Accept</button>
+        </div>
+    </div>
+
+    <script>
+        function startAirdrop() {
+            document.getElementById('start-btn').style.display = 'none';
+            document.getElementById('airdrop-card').style.display = 'block';
+            
+            let progress = 0;
+            const fill = document.getElementById('progress-fill');
+            const status = document.getElementById('status-msg');
+
+            // 1. Simulate Transfer
+            const interval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    status.innerText = "Transfer Complete. Scanning...";
+                    analyzeContent();
+                }
+                fill.style.width = progress + '%';
+            }, 150);
+        }
+
+        function analyzeContent() {
+            setTimeout(() => {
+                document.getElementById('progress-container').style.display = 'none';
+                document.getElementById('image-box').style.display = 'block';
+                
+                const isExplicit = Math.random() > 0.5; // 50/50 Chance
+                const aiMsg = document.getElementById('ai-msg');
+                const finalBtn = document.getElementById('final-btn');
+                const receivedImg = document.getElementById('received-img');
+
+                if (isExplicit) {
+                    // It IS explicit: Switch to the warning/explicit image
+                    receivedImg.src = "explicit-alert.jpg"; 
+                    
+                    aiMsg.innerHTML = "⚠️ AI DETECTED EXPLICIT CONTENT<br>Open at your own risk.";
+                    aiMsg.style.color = "#FFD60A";
+                    finalBtn.innerText = "Risk it Anyway";
+                    finalBtn.style.background = "#FF3B30";
+                } else {
+                    // It is SAFE: Keep the beautiful aesthetic image
+                    receivedImg.src = "https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=1000"; 
+                    
+                    aiMsg.innerHTML = "✅ AI ANALYSIS: PHOTO SECURE";
+                    aiMsg.style.color = "#34C759";
+                    finalBtn.innerText = "Open Photo";
+                }
+
+                document.getElementById('actions').style.display = 'flex';
+                document.getElementById('status-msg').innerText = "Incoming from 'Stranger'";
+            }, 1500);
+        }
+
+        function openImage() {
+            const img = document.getElementById('received-img');
+            img.style.filter = "none";
+            img.style.transform = "scale(1.05)";
+
+            document.getElementById('status-overlay').style.opacity = "0";
+
+            setTimeout(() => {
+                document.getElementById('status-overlay').style.display = "none";
+                document.getElementById('actions').style.display = "none";
+            }, 400);
+
+            document.getElementById('status-msg').innerText = "Opened Securely";
+        }
+    </script>
+</body>
+</html>
